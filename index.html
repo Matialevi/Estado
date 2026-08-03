@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trazabilidad del Estado — demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#123A6B;
+    --ink-deep:#0B2A50;
+    --celeste:#74ACDF;
+    --celeste-soft:#EAF3FC;
+    --gold:#F2B705;
+    --paper:#F8FAFD;
+    --card:#FFFFFF;
+    --hairline:#D3E1F0;
+    --text:#1E2A3A;
+    --text-soft:#5A6B80;
+    --flag:#B5473A;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; background:var(--paper); color:var(--text);
+    font-family:'IBM Plex Sans', sans-serif; line-height:1.5;
+  }
+  .wrap{max-width:960px; margin:0 auto; padding:0 24px;}
+  h1,h2{font-family:'Fraunces', serif; font-weight:600; margin:0; color:var(--ink-deep);}
+
+  .demo-flag{
+    background:var(--ink-deep); color:#FFFFFF; text-align:center; padding:8px 12px;
+    font-family:'IBM Plex Mono', monospace; font-size:12px; letter-spacing:.04em;
+  }
+  .demo-flag b{color:var(--gold);}
+
+  header{padding:40px 0 8px; text-align:center;}
+  .seal{
+    width:36px; height:36px; border:2px solid var(--gold); border-radius:50%;
+    display:flex; align-items:center; justify-content:center; margin:0 auto 10px;
+    background:var(--celeste-soft);
+  }
+  .seal .sun{width:14px; height:14px; border-radius:50%; background:var(--gold);}
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace; font-size:11.5px; letter-spacing:.1em; text-transform:uppercase;
+    color:var(--ink); border:1px solid var(--celeste); background:var(--celeste-soft); display:inline-block;
+    padding:3px 10px; border-radius:2px; margin-bottom:14px;
+  }
+  header h1{font-size:clamp(22px,3.4vw,30px);}
+  header p.lede{font-size:14.5px; color:var(--text-soft); max-width:540px; margin:10px auto 0;}
+
+  .divider{width:100%; height:16px; overflow:hidden; margin:26px 0;}
+  .divider svg{width:100%; height:100%; display:block;}
+
+  .section-label{
+    font-family:'IBM Plex Mono', monospace; font-size:11.5px; letter-spacing:.06em; text-transform:uppercase;
+    color:var(--text-soft); margin:0 0 14px; display:flex; align-items:center; gap:8px;
+  }
+  .section-label .tag{
+    background:var(--gold); color:var(--ink-deep); font-weight:600; padding:1px 7px; border-radius:2px; font-size:10.5px;
+  }
+
+  .kpi-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:8px;}
+  @media (max-width:820px){ .kpi-grid{grid-template-columns:repeat(2,1fr);} }
+  .kpi{
+    background:var(--card); border:1px solid var(--hairline); border-top:3px solid var(--celeste);
+    border-radius:4px; padding:18px 18px 16px;
+  }
+  .kpi.alt{border-top-color:var(--ink);}
+  .kpi .label{font-size:12.5px; color:var(--text-soft); margin:0 0 6px;}
+  .kpi .value{font-family:'Fraunces', serif; font-weight:600; font-size:25px; color:var(--ink-deep); margin:0;}
+  .kpi .sub{font-size:11.5px; color:var(--text-soft); margin:6px 0 0;}
+
+  .panel{
+    background:var(--card); border:1px solid var(--hairline); border-radius:4px; padding:22px 24px; margin-bottom:8px;
+  }
+  .bar-row{display:flex; align-items:center; gap:14px; margin-bottom:14px;}
+  .bar-row:last-child{margin-bottom:0;}
+  .bar-row .name{width:150px; font-size:13.5px; color:var(--text); flex:0 0 auto;}
+  .bar-track{flex:1; height:12px; background:var(--celeste-soft); border-radius:6px; overflow:hidden;}
+  .bar-fill{height:100%; border-radius:6px;}
+  .bar-row .amount{width:130px; text-align:right; font-size:12.5px; color:var(--text-soft); flex:0 0 auto; font-family:'IBM Plex Mono', monospace;}
+
+  .flow-note{font-size:12.5px; color:var(--text-soft); margin:10px 0 0; padding-top:12px; border-top:1px dashed var(--hairline);}
+
+  .search-row{display:flex; gap:10px; margin-bottom:8px;}
+  .search-row input{
+    flex:1; height:42px; border:1px solid var(--hairline); border-radius:3px; padding:0 14px;
+    font-family:'IBM Plex Sans', sans-serif; font-size:14px; background:var(--card); color:var(--text);
+  }
+  .search-row input::placeholder{color:var(--text-soft);}
+  .search-row button{
+    height:42px; padding:0 20px; border:1px solid var(--ink-deep); background:var(--ink-deep); color:#FFFFFF;
+    border-radius:3px; font-family:'IBM Plex Sans', sans-serif; font-size:13.5px; font-weight:500; cursor:pointer;
+  }
+
+  .result{background:var(--card); border:1px solid var(--hairline); border-radius:4px; padding:20px 24px;}
+  .result-head{display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:14px; padding-bottom:14px; border-bottom:1px solid var(--hairline);}
+  .result-head .place{font-family:'Fraunces', serif; font-weight:600; font-size:17px; color:var(--ink-deep);}
+  .badge{background:var(--ink-deep); color:#FFFFFF; font-size:11.5px; padding:5px 12px; border-radius:2px; font-family:'IBM Plex Mono', monospace;}
+  .result-row{display:flex; justify-content:space-between; font-size:14px; padding:8px 0; border-bottom:1px solid var(--celeste-soft);}
+  .result-row:last-child{border-bottom:none;}
+  .result-row .k{color:var(--text-soft);}
+  .result-row .v{font-family:'IBM Plex Mono', monospace; color:var(--ink-deep); font-weight:500;}
+
+  footer{text-align:center; padding:26px 0 40px; font-size:12px; color:var(--text-soft); font-style:italic;}
+
+  @media (max-width:600px){
+    .wrap{padding:0 16px;}
+    header{padding:28px 0 4px;}
+    .demo-flag{font-size:11px; padding:8px 10px; line-height:1.4;}
+    .kpi-grid{grid-template-columns:1fr 1fr; gap:10px;}
+    .kpi{padding:14px 14px 12px;}
+    .kpi .value{font-size:21px;}
+    .panel{padding:16px 16px;}
+    .bar-row{flex-wrap:wrap; row-gap:6px; margin-bottom:16px;}
+    .bar-row .name{width:auto; flex:1 1 auto; font-size:13px;}
+    .bar-row .amount{width:auto; flex:0 0 auto; text-align:right; font-size:12px;}
+    .bar-track{flex:0 0 100%; order:3; height:10px;}
+    .search-row{flex-wrap:wrap;}
+    .search-row input{flex:1 1 100%;}
+    .search-row button{flex:1 1 100%;}
+    .result{padding:16px 16px;}
+    .result-head{gap:8px;}
+    .result-head .place{font-size:15px;}
+  }
+  @media (max-width:400px){
+    .kpi-grid{grid-template-columns:1fr;}
+  }
+</style>
+</head>
+<body>
+
+<div class="demo-flag">DEMO ILUSTRATIVA — este es un prototipo conceptual. <b>Los montos no son datos oficiales en tiempo real.</b></div>
+
+<header class="wrap">
+  <div class="seal"><div class="sun"></div></div>
+  <span class="eyebrow">Demo ilustrativa · Trazabilidad del Estado</span>
+  <h1>¿De dónde sale la plata, y a dónde va?</h1>
+  <p class="lede">Recaudación, coparticipación y ejecución del gasto público, con la fuente oficial de cada dato. Los valores de esta demo están basados en el orden de magnitud real de 2024 (ARCA, ex AFIP), a modo ilustrativo.</p>
+</header>
+
+<div class="divider wrap">
+  <svg viewBox="0 0 1200 16" preserveAspectRatio="none"><path d="M0,8 Q50,2 100,8 T200,8 T300,8 T400,8 T500,8 T600,8 T700,8 T800,8 T900,8 T1000,8 T1100,8 T1200,8" fill="none" stroke="#D3E1F0" stroke-width="1"/></svg>
+</div>
+
+<main class="wrap">
+
+  <p class="section-label">Números del año <span class="tag">Ilustrativo</span></p>
+  <div class="kpi-grid">
+    <div class="kpi">
+      <p class="label">Total recaudado</p>
+      <p class="value">$180 B</p>
+      <p class="sub">Impuestos + empresas del Estado</p>
+    </div>
+    <div class="kpi">
+      <p class="label">Coparticipado a provincias</p>
+      <p class="value">$74 B</p>
+      <p class="sub">Reparto automático, Ley 23.548</p>
+    </div>
+    <div class="kpi alt">
+      <p class="label">Ejecutado en servicios</p>
+      <p class="value">$164 B</p>
+      <p class="sub">91% del presupuesto vigente</p>
+    </div>
+    <div class="kpi alt">
+      <p class="label">Jurisdicciones con datos</p>
+      <p class="value" style="font-size:19px;">Nación + CABA + 3</p>
+      <p class="sub">Fase piloto</p>
+    </div>
+  </div>
+
+  <div style="height:32px;"></div>
+
+  <p class="section-label">De dónde entra el dinero <span class="tag">Ilustrativo</span></p>
+  <div class="panel">
+    <div class="bar-row">
+      <span class="name">IVA</span>
+      <div class="bar-track"><div class="bar-fill" style="width:33%; background:#74ACDF;"></div></div>
+      <span class="amount">$59 B · 33%</span>
+    </div>
+    <div class="bar-row">
+      <span class="name">Seguridad Social</span>
+      <div class="bar-track"><div class="bar-fill" style="width:22%; background:#4A86C5;"></div></div>
+      <span class="amount">$40 B · 22%</span>
+    </div>
+    <div class="bar-row">
+      <span class="name">Ganancias</span>
+      <div class="bar-track"><div class="bar-fill" style="width:18%; background:#123A6B;"></div></div>
+      <span class="amount">$33 B · 18%</span>
+    </div>
+    <div class="bar-row">
+      <span class="name">Comercio exterior</span>
+      <div class="bar-track"><div class="bar-fill" style="width:11%; background:#F2B705;"></div></div>
+      <span class="amount">$20 B · 11%</span>
+    </div>
+    <div class="bar-row">
+      <span class="name">Créditos y Débitos</span>
+      <div class="bar-track"><div class="bar-fill" style="width:7%; background:#B5473A;"></div></div>
+      <span class="amount">$13 B · 7%</span>
+    </div>
+    <div class="bar-row">
+      <span class="name">Otros</span>
+      <div class="bar-track"><div class="bar-fill" style="width:9%; background:#9AA7B5;"></div></div>
+      <span class="amount">$15 B · 9%</span>
+    </div>
+    <p class="flow-note">Proporciones ilustrativas basadas en la estructura real de la recaudación de ARCA (ex AFIP). De este total, una parte se coparticipa automáticamente a las provincias por Ley 23.548; el resto se distribuye por regímenes específicos (seguridad social, comercio exterior) o queda en Nación.</p>
+  </div>
+
+  <div style="height:32px;"></div>
+
+  <p class="section-label">En qué se ejecutó el dinero <span class="tag">Ilustrativo</span></p>
+  <div class="panel">
+    <div class="bar-row">
+      <span class="name">Salud</span>
+      <div class="bar-track"><div class="bar-fill" style="width:35%; background:#74ACDF;"></div></div>
+      <span class="amount">$57 B · 35%</span>
+    </div>
+    <div class="bar-row">
+      <span class="name">Educación</span>
+      <div class="bar-track"><div class="bar-fill" style="width:22%; background:#4A86C5;"></div></div>
+      <span class="amount">$36 B · 22%</span>
+    </div>
+    <div class="bar-row">
+      <span class="name">Obra y promoción</span>
+      <div class="bar-track"><div class="bar-fill" style="width:23%; background:#123A6B;"></div></div>
+      <span class="amount">$38 B · 23%</span>
+    </div>
+    <div class="bar-row">
+      <span class="name">Seguridad</span>
+      <div class="bar-track"><div class="bar-fill" style="width:20%; background:#F2B705;"></div></div>
+      <span class="amount">$33 B · 20%</span>
+    </div>
+  </div>
+
+  <div style="height:32px;"></div>
+
+  <p class="section-label">Buscá tu jurisdicción</p>
+  <div class="search-row">
+    <input type="text" placeholder="Ej: Ciudad de Buenos Aires" disabled>
+    <button disabled>Ver</button>
+  </div>
+
+  <div class="result">
+    <div class="result-head">
+      <span class="place">Ciudad Autónoma de Buenos Aires</span>
+      <span class="badge">Fuente: Presupuesto Abierto</span>
+    </div>
+    <div class="result-row"><span class="k">Recibido de coparticipación</span><span class="v">$1.850 M</span></div>
+    <div class="result-row"><span class="k">Presupuesto total ejecutado</span><span class="v">$5.900 M</span></div>
+    <div class="result-row"><span class="k">% en salud</span><span class="v">31%</span></div>
+  </div>
+
+</main>
+
+<footer>Demo con montos ilustrativos, basados en el orden de magnitud real de la recaudación 2024 (ARCA). No son cifras oficiales del año en curso. En la versión real, cada número enlaza a su fuente: Presupuesto Abierto, datos.gob.ar, ARCA.</footer>
+
+</body>
+</html>
